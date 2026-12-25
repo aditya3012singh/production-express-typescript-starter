@@ -24,6 +24,9 @@ class S3Service {
      * Generates a presigned URL for uploading a file to R2
      */
     static async getPresignedUrl(key: string, contentType: string): Promise<PresignedUrlResponse> {
+        if (!env.S3_ACCESS_KEY_ID || !env.S3_SECRET_ACCESS_KEY) {
+            throw new Error("S3 storage is not configured. Set S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY.");
+        }
         const AVATAR_BUCKET = env.S3_AVATAR_BUCKET || "profile";
         
         const command = new PutObjectCommand({

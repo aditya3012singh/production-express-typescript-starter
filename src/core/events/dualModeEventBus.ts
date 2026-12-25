@@ -106,12 +106,12 @@ class DualModeEventBus implements IEventBus {
      */
     getMetrics(): any {
         const localMetrics = this.localBus.getMetrics();
-        const redisHealth = this.distributedBus.getHealthStatus();
+        const distributedHealth = this.distributedBus.getHealthStatus();
 
         return {
             mode: this.mode,
             local: localMetrics,
-            redis: redisHealth,
+            distributed: distributedHealth,
             timestamp: new Date().toISOString()
         };
     }
@@ -135,11 +135,17 @@ class DualModeEventBus implements IEventBus {
         console.log(`  Success Rate: ${metrics.local.summary.successRate}`);
 
         if (metrics.mode === 'dual') {
-            console.log('\n🌐 REDIS EVENT BUS:');
-            console.log(`  Connected: ${metrics.redis.connected ? '✅' : '❌'}`);
-            console.log(`  Subscribed Channels: ${metrics.redis.subscribedChannels}`);
-            console.log(`  Idempotency Store Size: ${metrics.redis.idempotencyStoreSize}`);
-            console.log(`  Dead Letter Queue Size: ${metrics.redis.deadLetterQueueSize}`);
+            console.log('\n🌐 DISTRIBUTED EVENT BUS:');
+            console.log(`  Connected: ${metrics.distributed.connected ? '✅' : '❌'}`);
+            if (metrics.distributed.subscribedChannels !== undefined) {
+                console.log(`  Subscribed Channels: ${metrics.distributed.subscribedChannels}`);
+            }
+            if (metrics.distributed.idempotencyStoreSize !== undefined) {
+                console.log(`  Idempotency Store Size: ${metrics.distributed.idempotencyStoreSize}`);
+            }
+            if (metrics.distributed.deadLetterQueueSize !== undefined) {
+                console.log(`  Dead Letter Queue Size: ${metrics.distributed.deadLetterQueueSize}`);
+            }
         }
 
         console.log('='.repeat(70) + '\n');
@@ -163,7 +169,7 @@ class DualModeEventBus implements IEventBus {
             local: {
                 healthy: true
             },
-            redis: this.distributedBus.getHealthStatus(),
+            distributed: this.distributedBus.getHealthStatus(),
             timestamp: new Date().toISOString()
         };
     }

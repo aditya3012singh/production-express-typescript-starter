@@ -5,6 +5,8 @@ export interface IUser extends Document {
     username: string;
     password?: string;
     role: 'USER' | 'ADMIN';
+    googleId?: string | null;
+    githubId?: string | null;
     profilePic?: string | null;
     linkedin?: string | null;
     github?: string | null;
@@ -24,12 +26,14 @@ const UserSchema: Schema = new Schema(
         username: { type: String, required: true, unique: true },
         password: { type: String },
         role: { type: String, enum: ['USER', 'ADMIN'], default: 'USER' },
+        googleId: { type: String, unique: true, sparse: true, default: null },
+        githubId: { type: String, unique: true, sparse: true, default: null },
         profilePic: { type: String, default: null },
         linkedin: { type: String, default: null },
         github: { type: String, default: null },
-        refreshTokenHash: { type: String, default: null },
+        refreshTokenHash: { type: String, default: null, index: true },
         tokenVersion: { type: Number, default: 0 },
-        resetPasswordToken: { type: String, default: null },
+        resetPasswordToken: { type: String, unique: true, sparse: true, default: null },
         resetPasswordExpires: { type: Date, default: null },
         loginAttempts: { type: Number, default: 0 },
         lockUntil: { type: Date, default: null },

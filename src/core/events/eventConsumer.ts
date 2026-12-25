@@ -82,9 +82,13 @@ class EventConsumer {
         console.log(`Subscribed Events: ${this.listeners.size}`);
 
         if (health.mode === 'dual') {
-            console.log(`\nRedis Connected: ${health.redis.connected ? '✅' : '❌'}`);
-            console.log(`Redis Subscribed Channels: ${health.redis.subscribedChannels}`);
-            console.log(`Dead Letter Queue Size: ${health.redis.deadLetterQueueSize}`);
+            console.log(`\nDistributed Bus Connected: ${health.distributed.connected ? '✅' : '❌'}`);
+            if (health.distributed.subscribedChannels !== undefined) {
+                console.log(`Subscribed Channels: ${health.distributed.subscribedChannels}`);
+            }
+            if (health.distributed.deadLetterQueueSize !== undefined) {
+                console.log(`Dead Letter Queue Size: ${health.distributed.deadLetterQueueSize}`);
+            }
         }
 
         console.log('='.repeat(70) + '\n');
